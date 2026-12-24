@@ -50,7 +50,7 @@ npx skills add sanjit-das/home-network-setup-skill
 - Copy or symlink `skills/home-network-setup` into `.agents/skills/home-network-setup` (or `~/.agents/skills/home-network-setup`). Includes `agents/openai.yaml` metadata.
 
 ### Cursor, GitHub Copilot & Gemini CLI
-- **Cursor:** `.agents/skills/` or `.cursor/skills/`
+- **Cursor:** Plugin manifest at `.cursor-plugin/plugin.json` (local test via `~/.cursor/plugins/local`), or standalone skill in `.agents/skills/` / `.cursor/skills/`.
 - **GitHub Copilot:** `.agents/skills/` or `.github/skills/`
 - **Gemini CLI:** `.agents/skills/` or `~/.gemini/skills/`
 
@@ -76,9 +76,13 @@ home-network-setup-skill/
 ├── LICENSE
 ├── README.md
 ├── plugin.json                         # Antigravity plugin manifest
+├── assets/
+│   └── logo.svg                        # Square plugin icon (128x128)
 ├── .claude-plugin/
 │   ├── plugin.json                     # Claude Code plugin manifest
 │   └── marketplace.json                # Claude Code marketplace manifest
+├── .cursor-plugin/
+│   └── plugin.json                     # Cursor Marketplace plugin manifest
 ├── install.sh                          # Cross-agent local installer
 └── skills/
     └── home-network-setup/

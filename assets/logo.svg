@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" role="img" aria-label="Home Network Setup logo">
+  <defs>
+    <linearGradient id="bg" x1="12" y1="12" x2="116" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F2A44"/>
+      <stop offset="55%" stop-color="#0E4F6E"/>
+      <stop offset="100%" stop-color="#0D9488"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="12" y1="12" x2="116" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#5EEAD4" stop-opacity="0.45"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded square badge with ~10% transparent margin (12px on 128px canvas) -->
+  <rect x="12" y="12" width="104" height="104" rx="24" fill="url(#bg)"/>
+  <rect x="13" y="13" width="102" height="102" rx="23" stroke="url(#ring)" stroke-width="2"/>
+
+  <!-- Subtle house roofline & walls -->
+  <path d="M30 57L64 31L98 57" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M39 54V85C39 88.3137 41.6863 91 45 91H83C86.3137 91 89 88.3137 89 85V54" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.92"/>
+
+  <!-- Wi-Fi arcs inside home -->
+  <path d="M49 62C57.5 54 70.5 54 79 62" stroke="#5EEAD4" stroke-width="4" stroke-linecap="round"/>
+  <path d="M55.5 69C60.5 64.5 67.5 64.5 72.5 69" stroke="#5EEAD4" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Segmented network nodes & links -->
+  <line x1="64" y1="76" x2="49" y2="83" stroke="#FFFFFF" stroke-width="2.75" stroke-linecap="round" stroke-opacity="0.9"/>
+  <line x1="64" y1="76" x2="79" y2="83" stroke="#FFFFFF" stroke-width="2.75" stroke-linecap="round" stroke-opacity="0.9"/>
+  <circle cx="64" cy="75.5" r="4" fill="#FFFFFF"/>
+  <circle cx="49" cy="83" r="3.5" fill="#38BDF8"/>
+  <circle cx="79" cy="83" r="3.5" fill="#5EEAD4"/>
+</svg>
