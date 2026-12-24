@@ -1,0 +1,79 @@
+# Home Network Architecture & Rebuild Guide
+
+Documentation for operating, troubleshooting, and rebuilding this home network.
+
+> **Customize to match your actual network:** The diagram, VLAN IDs, subnets, and doc links below are illustrative examples — update or remove anything not used in your setup.
+
+## Topology Diagram
+
+```mermaid
+flowchart TD
+    inet["Internet (ISP)"] --> modem["Modem / ONT (Bridge Mode)"]
+    modem --> router["Primary Router / Firewall (IPv4+IPv6)"]
+
+    subgraph remote["Remote Access"]
+        vpn["VPN Client / Travel Router"] -. "Encrypted Tunnel" .-> router
+    end
+
+    router --> sw["Managed 802.1Q Switch"]
+
+    subgraph vlan10["VLAN 10 — Trusted (192.168.10.0/24)"]
+        ap1["Primary AP / Mesh"]
+        nas["NAS / Personal Cloud"]
+        srv["Homelab Server / Hypervisor"]
+    end
+
+    subgraph vlan20["VLAN 20 — IoT (192.168.20.0/24)"]
+        iotap["IoT AP / Smart Home Gear"]
+    end
+
+    subgraph vlan30["VLAN 30 — Guest (192.168.30.0/24)"]
+        guest["Guest Wi-Fi (Internet Only)"]
+    end
+
+    sw -- "Access VLAN 10" --> ap1
+    sw -- "Access VLAN 10" --> nas
+    sw -- "Access VLAN 10" --> srv
+    sw -- "Access VLAN 20" --> iotap
+    sw -- "Access/Trunk VLAN 30" --> guest
+```
+
+## Core Architecture Summary
+
+- **WAN Edge:** `<ISP / connection type / bridge mode status>`
+- **Primary Router:** `<model & firmware>` (`<trusted gateway>`, IPv6 PD `<size or disabled>`)
+- **Segmentation:** `<Trusted / IoT / Guest / Management VLANs>`
+- **Wireless & RF Plan:** `<AP count, backhaul type, channel/power summary>`
+- **Remote Access:** `<overlay VPN and/or WireGuard + DDNS; no direct WAN admin exposure>`
+
+## Hardware Inventory
+
+| Role | Hardware | Firmware / OS | Management IP |
+| :--- | :--- | :--- | :--- |
+| Primary Router | `<model>` | `<firmware>` | `192.168.10.1` |
+| Core Switch | `<model>` | `<firmware/OS>` | `192.168.10.2` |
+| Primary AP / Mesh | `<model>` | `<mode>` | `<IP>` |
+| Secondary / IoT AP | `<model>` | `<mode>` | `<IP>` |
+| Server / NAS | `<label>` | `<OS>` | `<IP>` |
+
+## Documentation Index
+
+- **Secrets Template:** [`.env.example`](.env.example) (copy to `.env`; never commit `.env`)
+- **Progress Ledger:** [`network-setup-progress.md`](network-setup-progress.md)
+- **Addressing:** [Static IP Plan](docs/static-ip-plan.md)
+- **VLANs & Switching:** [VLAN and Switch Plan](docs/vlan-and-switch-plan.md)
+- **Firewall & Hardening:** [Firewall Policy](docs/firewall-policy.md)
+- **Backups & Verification:** [Backup and Verification](docs/backup-and-verification.md)
+
+## Rebuild Sequence (5 Stages)
+
+1. Plan & confirm topology in `network-setup-progress.md` and `docs/`.
+2. Back up existing gear, record MACs in `.env`, and bench-stage new hardware offline.
+3. Cut over the Minimum Viable Network (modem + primary router + Trusted LAN/Wi-Fi).
+4. Enable secondary VLANs, wired backhaul, RF tuning, dual-stack firewall rules, remote access, and hardening.
+5. Run the verification test matrix, finalize docs, and export fresh backups.
+
+## Future Roadmap
+
+- `<planned upgrade 1>`
+- `<planned upgrade 2>`

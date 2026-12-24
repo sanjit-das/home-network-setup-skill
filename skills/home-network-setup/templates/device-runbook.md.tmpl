@@ -1,0 +1,36 @@
+# `<DEVICE_NAME>` Runbook (`<FIRMWARE_OR_OS>`)
+
+## Role & Addressing
+
+- **Physical Location & Port:** `<room / switch port / VLAN>`
+- **Management IP:** `<IP>` (`<hostname>.home.arpa`, Mask `<mask>`, Gateway `<gw>`, DNS `<dns>`)
+- **Mode:** `<Router / Bridge AP / Managed Switch / Guest VAP>`
+- **Wireless Profiles (if applicable):**
+  - `<SSID_1>` — `<band, channel/width, transmit power, encryption, VLAN>`
+
+## Provisioning Procedure
+
+1. `<step 1 — addressing / static lease or DNS host record>`
+2. `<step 2 — core interfaces / VLANs / DHCP disabled on AP>`
+3. `<step 3 — wireless SSIDs, encryption (WPA3 or WPA2-AES), client isolation>`
+4. `<step 4 — custom firewall / NAT / platform-specific rules (if any)>`
+5. Save, apply, reboot if required, and export a fresh configuration backup.
+
+## Security Hardening
+
+- [ ] HTTPS local admin enabled; plain HTTP disabled if supported
+- [ ] Remote / WAN administration disabled
+- [ ] Unique strong admin password (separate from Wi-Fi passphrases)
+- [ ] DHCP server disabled (unless this device is the authoritative VLAN DHCP server)
+- [ ] Firmware version recorded: `<version / build>`
+
+## Known Gotchas / Resolved Issues
+
+- `<document any device-specific quirk encountered during setup>`
+
+## Verification
+
+- [ ] Management UI reachable only from allowed VLAN/admin hosts
+- [ ] Clients receive expected IP, gateway, DNS *(and IPv6 prefix if enabled)*
+- [ ] *(If segmented)* Isolation tests pass (cannot reach restricted VLANs or admin UI)
+- [ ] Configuration backup exported and stored outside git

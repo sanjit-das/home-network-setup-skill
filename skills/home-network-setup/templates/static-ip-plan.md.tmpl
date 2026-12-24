@@ -1,0 +1,33 @@
+# Static IP Plan
+
+Single source of truth for infrastructure addressing, optional internal `.home.arpa` hostnames, and secondary/guest/VPN subnets.
+
+> **Example values:** Subnets, IPs, and the `.1`–`.99` / `.100+` split below are illustrative examples — replace them with your actual addressing plan and remove rows that do not apply.
+
+## Core Infrastructure Allocations
+
+| IP Address | Hostname (`.home.arpa`) | VLAN | Device | Role & Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `192.168.10.1` | `router.home.arpa` | `10` | `<Primary Router>` | Gateway, firewall, DHCP, DNS, NTP |
+| `192.168.10.2` | `switch.home.arpa` | `10` | `<Managed Switch>` | Core 802.1Q switch management |
+| `192.168.10.3` | `ap-main.home.arpa` | `10` | `<Primary AP / Mesh Parent>` | Main wireless AP / mesh parent node |
+| `192.168.10.10` | `bmc.home.arpa` | `10` *(or Mgmt)* | `<Server BMC>` | Admin workstation access only |
+| `192.168.10.11` | `hypervisor.home.arpa` | `10` | `<Server / Hypervisor>` | VMs/containers (network scope only) |
+| `192.168.10.15` | `nas.home.arpa` | `10` | `<NAS / Personal Cloud>` | File shares / media (verify off-server backup) |
+| `192.168.20.1` | `iot-gw.home.arpa` | `20` | `<Primary Router>` | IoT VLAN gateway, DNS, DHCP, NTP |
+| `192.168.20.2` | `ap-iot.home.arpa` | `20` | `<Dedicated IoT AP>` | Optional legacy/IoT AP (DHCP disabled) |
+
+## Secondary, Vendor-NAT & VPN Subnets
+
+| Subnet | Origin / Owner | SSID / Role | Status | Visibility & Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `192.168.30.0/24` | `<Router VLAN 30 or AP Guest>` | `<Guest SSID>` | `<Active / Planned>` | `<Internet-only; document if local NAT>` |
+| `10.10.20.0/24` | `<VPN Interface>` | `<Remote Access / Travel Router>` | `<Active / Planned>` | `<Peer allowed IPs>` |
+
+## Addressing Guidelines (Adapt to Your Plan)
+
+- One clear convention is keeping static infrastructure in `.1`–`.99` and dynamic DHCP client pools at `.100`+ (e.g., `.100`–`.249`), or adapting to your router's defaults.
+- Bind DHCP static leases by the exact hardware MAC address of the active management interface (record real MACs in `.env`, never in public git).
+- If an AP uses a manually hardcoded LAN IP instead of DHCP, add a matching static DNS host record on the primary router.
+- Point all APs, switches, and servers to their VLAN gateway for DNS, NTP, and default routing.
+- When internal hostnames are useful, use `.home.arpa` (RFC 8375).

@@ -1,0 +1,32 @@
+# VLAN and Switch Plan
+
+Formal Layer 2 / Layer 3 segmentation plan with named VLANs and a complete port matrix.
+
+> **Example values:** The VLAN IDs (`10`, `20`, `30`, `99`, `999`), subnets, and port assignments below are illustrative examples — adapt them to your chosen design and hardware, and omit rows/features you do not use (e.g., blackhole VLAN `999` is optional where supported).
+
+## VLAN Definitions
+
+| VLAN ID | Name | Router Interface / Zone | IPv4 Subnet | Gateway | IPv6 Prefix Hint | Purpose | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `10` | Trusted | `<lan>` | `192.168.10.0/24` | `192.168.10.1` | `10` (`/64`) | PCs, phones, printers, NAS, AP mgmt | `<Active/Planned>` |
+| `20` | IoT | `<iot>` | `192.168.20.0/24` | `192.168.20.1` | `20` (`/64`) | Smart home, cameras, appliances | `<Active/Planned>` |
+| `30` | Guest | `<guest>` | `192.168.30.0/24` | `192.168.30.1` | `30` (`/64`) | Visitors (internet-only) | `<Active/Planned>` |
+| `99` | Management | `<mgmt>` *(optional)* | `192.168.99.0/24` | `192.168.99.1` | `99` (`/64`) | Router/switch/AP/BMC admin | `<Optional>` |
+| `999` | Blackhole | None (no L3) | None | None | None | Disabled/unused switch ports | Target |
+
+## Switch Port Matrix
+
+| Port | Connected Device | Mode | PVID | Untagged VLAN | Tagged VLANs | Admin State | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `1` | `<Primary Router Uplink>` | Trunk | `999` | None | `10`, `20`, `30` | Enabled | Single 802.1Q trunk |
+| `2` | `<Primary AP / Mesh Parent>` | Access / Trunk | `10` | `10` | `<None or 20, 30>` | Enabled | Stock mesh needs untagged access port |
+| `3` | `<Wired Mesh Child / PC>` | Access | `10` | `10` | None | Enabled | Prefer wired backhaul |
+| `4` | `<NAS / Server>` | Access / Hybrid | `10` | `10` | `<None or VM VLANs>` | Enabled | Check BMC NIC separately |
+| `5` | `<IoT AP / Hub>` | Access | `20` | `20` | None | Enabled | Isolated IoT access port |
+| `6`–`8` | Unused / Spare | Blackhole | `999` | `999` | None | Disabled | Enable only when assigned |
+
+## Managed Switch Best Practices
+
+- **Anti-lockout order:** Configure trunk Port 1 and Trusted VLAN membership *before* removing default VLAN 1 access, keeping a wired fallback port connected during edits.
+- **Unused ports:** Administratively disable them (and optionally assign them to an empty blackhole VLAN such as `999` where your switch supports it).
+- **Mesh compatibility:** If a wired consumer mesh node drops back to wireless, try disabling loop-prevention, Energy-Efficient Ethernet (EEE), or toggling IGMP snooping on its port.

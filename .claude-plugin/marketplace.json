@@ -1,0 +1,17 @@
+{
+  "name": "sanjit-das-skills",
+  "owner": {
+    "name": "sanjit-das",
+    "url": "https://github.com/sanjit-das"
+  },
+  "metadata": {
+    "description": "Cross-agent skills for practical home infrastructure and network engineering."
+  },
+  "plugins": [
+    {
+      "name": "home-network-setup",
+      "source": "./",
+      "description": "Personalized home network design, hardening, troubleshooting, and optional documentation workflow — scaling from targeted fixes to a full 5-stage zero-disruption rebuild."
+    }
+  ]
+}

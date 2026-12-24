@@ -1,0 +1,24 @@
+{
+  "name": "home-network-setup",
+  "version": "1.0.0",
+  "description": "Personalized home network design, hardening, troubleshooting, and optional documentation workflow — scaling from targeted improvements to a full 5-stage zero-disruption rebuild for Novice to Expert users.",
+  "author": {
+    "name": "sanjit-das",
+    "url": "https://github.com/sanjit-das"
+  },
+  "homepage": "https://github.com/sanjit-das/home-network-setup-skill",
+  "repository": "https://github.com/sanjit-das/home-network-setup-skill",
+  "license": "MIT",
+  "keywords": [
+    "home-network",
+    "networking",
+    "vlan",
+    "firewall",
+    "ipv6",
+    "openwrt",
+    "opnsense",
+    "wifi",
+    "homelab"
+  ],
+  "skills": "./skills/"
+}

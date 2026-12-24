@@ -1,0 +1,11 @@
+interface:
+  display_name: "Home Network Setup"
+  short_description: "Personalized home network design, hardening, and troubleshooting — from targeted fixes to a 5-stage zero-disruption rebuild."
+  default_prompt: "Help me plan and build my home network step by step using the home-network-setup skill."
+policy:
+  allow_implicit_invocation: true
+metadata:
+  author: "sanjit-das"
+  version: "1.0.0"
+  license: "MIT"
+  repository: "https://github.com/sanjit-das/home-network-setup-skill"

@@ -1,0 +1,64 @@
+# Backup, Rollback, and Verification Runbook
+
+## Cutover Rollback Plan (Target: ~5 Minutes — Verify for Your Hardware)
+
+> **Target, not a guarantee:** Returning to the previous network in ~5 minutes is a planning goal. Actual recovery time depends on your modem/ONT (e.g., MAC-lease release or switching out of bridge mode) and whether your prior router config is preserved unchanged. Verify the exact steps and realistic recovery time for your hardware *before* cutover.
+
+If household internet fails to come up within the planned cutover window:
+1. Power down the new primary router and unplug its WAN cable.
+2. Reconnect the ISP modem/ONT to the **previous live router** (restore bridge/router mode if changed) and power-cycle the modem (often 60 seconds, longer on some cable/fiber units).
+3. Confirm family Wi-Fi and internet return, then log the blocker (in `network-setup-progress.md` if in use) and troubleshoot offline.
+
+## Configuration Backups
+
+Store all exported archives **outside** this git repository (`*.bin`, `*.nvram`, `*.tar.gz`, `.env` belong in `.gitignore`) with an encrypted off-site copy.
+
+| Device | Backup Method | Version / Extra Details to Record | Cadence |
+| :--- | :--- | :--- | :--- |
+| Primary Router | `<sysupgrade -b / XML / site export>` | `<firmware version, packages>` | After every change |
+| Managed Switch | `<config export>` | `<firmware version>` | After every change |
+| APs / Mesh | `<config export or manual MAC/settings ledger>` | `<MACs, locations, SSIDs, firmware>` | After changes / annually |
+| Servers / NAS | `<separate server backup runbook>` | `RAID = availability, not backup` | Automated + quarterly test |
+
+## Power & Maintenance Cadence
+
+- **UPS Coverage:** Connect **ISP modem/ONT + primary router + core switch** (not just servers) to a UPS.
+- **Emergency Access Fallback:** Maintain one known-working Trusted wired port (or fallback SSID).
+- **Maintenance:** Review logs and firmware updates quarterly; run an annual backup restore drill.
+
+---
+
+## Verification Matrix
+
+> Keep only the sections and checks that apply to your chosen design; mark non-applicable items `N/A` or remove them.
+
+### 1. Core Services (Router)
+- [ ] WAN IPv4 active and matches expected public IP (or CGNAT noted)
+- [ ] *(If IPv6 is enabled)* WAN IPv6 PD verified — distinct `/64` assigned to every IPv6-enabled VLAN (or scoped to one VLAN / deliberately disabled)
+- [ ] DHCP pool ranges match the documented addressing plan and any static reservations bind cleanly
+- [ ] *(If local hostnames are configured)* Local `.home.arpa` DNS resolves expected infrastructure hosts
+- [ ] NTP time synchronized across router and connected infrastructure
+- [ ] *(Where supported)* Firewall config compiles/validates with zero errors
+
+### 2. RF & Roaming Checks *(If Wi-Fi Was Changed or Multi-AP Is Used)*
+- [ ] *(If wired backhaul is used)* Wired AP/mesh nodes report **Ethernet backhaul** (not wireless fallback)
+- [ ] 2.4 GHz and 5 GHz channels/widths match the plan for your region and neighbor density
+- [ ] *(If multiple APs/mesh nodes)* Roaming works smoothly across rooms without sticky clients or dead zones
+
+### 3. Firewall Isolation Tests *(If IoT and/or Guest Networks Are Configured; Include IPv6 Only Where Enabled)*
+
+| Test | Expected Result | Pass? |
+| :--- | :--- | :--- |
+| Obtain DHCP IP, gateway & DNS | Correct subnet & expected DNS | [ ] |
+| Public internet browsing & DNS | **Allowed** | [ ] |
+| NTP sync *(if permitted for zone)* | **Allowed** | [ ] |
+| Router web UI & SSH (IPv4, plus IPv6 if enabled) | **Blocked** | [ ] |
+| Trusted PCs / NAS / SMB / Hypervisor UI *(if present)* | **Blocked** | [ ] |
+| Server BMC / IPMI *(if present)* | **Blocked** | [ ] |
+| Other isolated AP admin UIs *(if present)* | **Blocked** | [ ] |
+| Unsolicited `wan -> internal` IPv6 (from cellular, *if IPv6 enabled*) | **Blocked** | [ ] |
+
+### 4. Remote Access & WAN Exposure Checks
+- [ ] *(If remote VPN is configured)* VPN connects successfully from an external network (e.g., cellular hotspot)
+- [ ] *(If remote VPN is configured)* Authorized internal services are reachable over VPN
+- [ ] Router web UI and SSH are **unreachable** from the public WAN IP

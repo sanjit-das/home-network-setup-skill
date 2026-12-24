@@ -1,0 +1,97 @@
+---
+skill_level: novice # novice | intermediate | expert
+automation_mode: manual # manual | read_only | guarded_write
+current_stage: 1 # 1..5
+stage_status: in_progress # not_started | in_progress | blocked | complete
+last_updated: "<YYYY-MM-DD>"
+active_blockers: 0
+---
+
+# Home Network Setup Progress
+
+Resume ledger maintained across sessions. Keep secrets, real passwords, VPN keys, and private tokens out of this file (store them in `.env` or a password manager).
+
+## Next Step
+- `<EXACT_NEXT_ACTION>`
+
+## Profile & Environment Summary
+- **Experience Level:** `<novice | intermediate | expert>`
+- **ISP / WAN / IPv6:** `<connection type, speeds, bridge-mode status, IPv6 PD size>`
+- **Building & Wiring:** `<size, floors, wall material, Ethernet/coax availability>`
+- **RF / Neighbor Notes:** `<density, congested channels, recommended 2.4/5/6 GHz plan>`
+- **Target Architecture:** `<e.g., Simple flat LAN + Guest / Segmented VLANs / Custom>`
+
+## Hardware Inventory
+| Role | Device / Model | Firmware / OS | Reused / New / Planned |
+| :--- | :--- | :--- | :--- |
+| Primary Router | `<model>` | `<firmware>` | `<status>` |
+| Core Switch | `<model>` | `<managed/unmanaged>` | `<status>` |
+| AP / Mesh | `<model>` | `<mode>` | `<status>` |
+| Server / NAS | `<label>` | `<OS>` | `<status>` |
+| UPS | `<model>` | N/A | `<status>` |
+
+## Authorized Automation Targets (Post-MVN / Opt-In Only)
+
+Store SSH keys, aliases, and scoped API tokens in `~/.ssh/config` or `.env` — never in this file.
+
+| Device | SSH Alias / Host | Transport | Permitted Mode | Pre-Change Backup Verified |
+| :--- | :--- | :--- | :--- | :--- |
+| `<Primary Router>` | `<alias>` | `<SSH key / API>` | `manual` | `[ ]` |
+| `<Managed Switch>` | `<alias>` | `<SSH key / CLI>` | `manual` | `[ ]` |
+
+## Stage Checklists
+
+> Trim or mark `N/A` any stages or items that do not apply to the chosen scope and design.
+
+### Stage 1 — Discovery & Target Topology Planning
+- [ ] Experience level inferred or confirmed (language/pacing)
+- [ ] Goals, pain points, budget, maintenance appetite & downtime tolerance recorded
+- [ ] ISP, bridge mode & IPv6 PD checked *(if relevant)*
+- [ ] Available vendor & OSS hardware inventoried
+- [ ] Users, devices & traffic profiles mapped
+- [ ] Building size, walls & wiring assessed *(if relevant)*
+- [ ] Neighbor RF scan completed *(if Wi-Fi coverage/interference/multi-AP is in scope)*
+- [ ] Future enhancements roadmap captured *(if relevant)*
+- [ ] Target topology & addressing plan approved by user
+
+### Stage 2 — Offline Preparation (Zero Disruption)
+- [ ] Existing live router/AP backups exported
+- [ ] Rollback plan written and verified for current hardware
+- [ ] Target firmware/tools downloaded
+- [ ] Applicable docs scaffolded (`.gitignore`, `.env.example`, `docs/*`)
+- [ ] Hardware MACs & cable labels recorded privately in `.env`
+- [ ] New gear bench-staged offline with anti-lockout admin port
+
+### Stage 3 — Minimum Viable Network (MVN) Cutover
+- [ ] Household notified; rollback plan ready
+- [ ] Modem/ONT bridge mode & WAN swap complete
+- [ ] Router WAN IPv4 (and IPv6, if enabled) verified
+- [ ] Core Trusted LAN (DHCP/DNS) + primary Wi-Fi online
+- [ ] Baseline wired & wireless internet verified
+
+### Stage 4 — Enhancements, Segmentation & Hardening
+- [ ] Secondary VLANs & managed switch port matrix applied *(if segmented)*
+- [ ] Unused switch ports disabled *(optional blackhole VLAN if supported)*
+- [ ] Wired AP/mesh backhaul enabled & verified *(if applicable)*
+- [ ] Wi-Fi channels, widths & transmit power tuned *(if applicable)*
+- [ ] Firewall matrix enforced (with IPv4/IPv6 parity where IPv6 is enabled)
+- [ ] ISP IPv6 prefix delegation verified across enabled VLANs *(or deliberately scoped/disabled)*
+- [ ] Servers/NAS/BMC network contracts & backup reminder documented *(if present)*
+- [ ] Remote access configured *(if needed; zero direct WAN exposure of admin UIs)*
+- [ ] Hardening complete (HTTPS admin, no remote admin, unique passwords, WPA3/WPA2-AES, NTP, logging, UPS)
+
+### Stage 5 — Final Validation, Documentation & Backup Handoff
+- [ ] Applicable connectivity, RF, DNS/NTP & isolation tests passed
+- [ ] Remote VPN handshake *(if configured)* & WAN exposure checks passed
+- [ ] Generated docs updated to match actual verified state (no lingering placeholders)
+- [ ] Final secret-hygiene check passed (no secrets committed)
+- [ ] Fresh backups exported for every device + maintenance cadence set
+
+## Key Architecture Decisions
+- `<YYYY-MM-DD>`: `<decision summary and rationale>`
+
+## Active Blockers
+- *None*
+
+## Resolved Blockers
+- `<YYYY-MM-DD>` — `<symptom>` → `<root cause & fix>` (recorded in `<doc link>`)

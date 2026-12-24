@@ -1,0 +1,56 @@
+# Firewall and Security Policy
+
+Firewall policy, service access boundaries, and hardening checklist. Apply IPv4/IPv6 parity wherever IPv6 is enabled.
+
+> **Adapt to your design:** Zone names, VLAN IDs, and checklists below are illustrative examples. Remove unused zones/sections or mark non-applicable items `N/A`.
+
+## Zone-to-Zone Forwarding Matrix
+
+| Source Zone | Destination Zone | Action (IPv4, + IPv6 if Enabled) | Notes |
+| :--- | :--- | :--- | :--- |
+| `trusted` (VLAN 10) | `wan` | **Allow** | Standard internet access |
+| `trusted` (VLAN 10) | `iot` (VLAN 20) | **Allow (new connections)** *(or specific ports only)* | Trusted may initiate to IoT (broadly or on specific ports); stateful `ESTABLISHED,RELATED` replies return automatically |
+| `iot` (VLAN 20) | `trusted`, `guest`, `mgmt` | **Reject (new connections)** | Default deny new lateral connections (replies to `trusted`-initiated sessions return via state table) |
+| `iot` (VLAN 20) | `wan` | **Allow** | Document DNS (`53`) & NTP (`123`) policy (passive, redirect, or strict block) |
+| `iot` (VLAN 20) | `router` (`input`) | **Reject** | Explicit allow: DHCPv4/v6, DNS, NTP, essential ICMPv6 |
+| `guest` (VLAN 30) | `wan` | **Allow** | Internet-only + AP client isolation |
+| `guest` (VLAN 30) | `trusted`, `iot`, `mgmt`, `router` | **Reject** | Explicit allow: DHCPv4/v6, DNS, essential ICMPv6 |
+| `vpn` | `trusted`, `wan` | **Allow (peer-scoped)** | Restrict by peer allowed IPs |
+| `wan` | `router` (`input`) | **Reject / Drop** | VPN UDP port only (if applicable); never admin UI/SSH |
+
+## Router Input Exceptions (IoT & Guest)
+
+- DHCPv4: `udp/67` (IPv4)
+- DHCPv6: `udp/547` (IPv6)
+- DNS: `tcp,udp/53` (IPv4 & IPv6)
+- NTP: `udp/123` (IPv4 & IPv6 — IoT; optional Guest)
+- Essential ICMPv6: `RS`, `NS`, `NA`, `packet-too-big`, `time-exceeded`
+
+## Service & Management-Host Access Matrix
+
+| Service / Target | Allowed Sources | Blocked Sources | Notes |
+| :--- | :--- | :--- | :--- |
+| Router Web UI & SSH | Trusted / Mgmt VLAN | WAN, IoT, Guest | HTTPS only; disable WAN admin |
+| Switch & AP Admin UIs | Trusted / Mgmt VLAN | WAN, IoT clients, Guest | HTTPS only; disable remote admin |
+| NAS / File Shares (SMB/NFS) | Trusted + authorized VPN | IoT, Guest, WAN | Never port-forward SMB |
+| Hypervisor UI / SSH | Admin hosts + admin VPN | IoT, Guest, WAN | VLAN-aware bridge optional |
+| Server BMC / IPMI | **Admin workstation only** | IoT, Guest, WAN, general LAN | Strictest isolation |
+
+## IPv6 Audit Checklist *(If IPv6 Is Enabled; Otherwise Document Why Disabled)*
+
+- [ ] ISP prefix delegation size verified (`<PD size>`, distinct `/64` per IPv6-enabled VLAN — or scoped to one VLAN / deliberately disabled)
+- [ ] GUA vs. ULA addressing documented *(if ULA is used)*
+- [ ] SLAAC / DHCPv6 / RDNSS advertising router DNS on every IPv6-enabled VLAN
+- [ ] `iot -> wan` IPv6 allowed; `iot -> trusted` IPv6 **rejected** *(if segmented)*
+- [ ] Unsolicited `wan -> internal` IPv6 **dropped**
+- [ ] Router UI & SSH unreachable via WAN IPv6 and IoT/Guest IPv6
+
+## Hardening Checklist
+
+- [ ] UPnP policy enforced (disabled on IoT and Guest; disabled on Trusted by default or narrowly scoped via ACL if required)
+- [ ] Unique strong passwords per device, vendor cloud account (MFA on), and Wi-Fi SSID
+- [ ] HTTPS-only local admin; remote WAN administration disabled everywhere
+- [ ] WPA3-Personal (SAE) where supported; WPA2-AES (CCMP) fallback on legacy devices (no WEP/WPA1/TKIP)
+- [ ] DHCP, DNS, and NTP centralized on primary router only
+- [ ] Periodic log review (and optional central syslog) scheduled
+- [ ] Firmware versions recorded and quarterly update checks scheduled
